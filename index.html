@@ -924,10 +924,10 @@ window.handleAuth=async()=>{
   if(authMode==='register'){
    if(!name){throw new Error('Please enter your name.');}
    if(pass.length<6){throw new Error('Password must be at least 6 characters.');}
-   const cred=await auth.createUserWithEmailAndPassword(email,pass);
-   await cred.user.updateProfile({displayName:name});
-   await db.collection('vendor_profiles').doc(cred.user.uid).set({uid:cred.user.uid,name,email,role:'vendor',active:true,createdAt:now(),updatedAt:now()},{merge:true});
-   loginUser({id:cred.user.uid,name,email});
+   const cred=await auth.createUserWithEmailAndPassword(email,pass,name);
+   if(!cred.session){const ok=document.getElementById('a-ok');ok.textContent='Account created. Check your email to confirm your account, then log in.';ok.className='amsg ok show';return;}
+   const signedIn=await auth.signInWithEmailAndPassword(email,pass);
+   loginUser({id:signedIn.user.uid,name:signedIn.user.displayName||name,email});
   }else{
    const cred=await auth.signInWithEmailAndPassword(email,pass);
    const profile=await db.collection('vendor_profiles').doc(cred.user.uid).get();
